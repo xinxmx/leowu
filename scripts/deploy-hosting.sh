@@ -31,4 +31,8 @@ for f in dist/data/media/*; do
   fi
 done
 
+for icon in favicon-32.png icon-192.png apple-touch-icon.png; do
+  up "dist/$icon" "/leowu/$icon"
+done
+
 up dist/index.html /leowu/index.html

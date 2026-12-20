@@ -5,6 +5,9 @@ const { spawnSync } = require("child_process");
 fs.mkdirSync("dist/assets", { recursive: true });
 fs.mkdirSync("dist/data", { recursive: true });
 fs.copyFileSync("index.html", "dist/index.html");
+for (const icon of ["favicon-32.png", "icon-192.png", "apple-touch-icon.png"]) {
+  fs.copyFileSync(icon, path.join("dist", icon));
+}
 if (fs.existsSync("data/archive.json")) {
   fs.copyFileSync("data/archive.json", "dist/data/archive.json");
 }
