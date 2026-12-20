@@ -1,1 +1,8 @@
-{"name":"leowu","private":true,"scripts":{"build":"node decode.js"}}
+{
+  "name": "leowu",
+  "private": true,
+  "scripts": {
+    "build": "node decode.js",
+    "sync": "node scripts/sync-dynamics.mjs"
+  }
+}

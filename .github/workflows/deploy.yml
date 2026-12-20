@@ -1,19 +1,36 @@
 name: Deploy to CloudBase
 concurrency:
   group: deploy
-  cancel-in-progress: true
+  cancel-in-progress: false
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "data/archive.json"
+      - "data/media/**"
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 20
       - run: npm run build
       - run: npm i -g @cloudbase/cli
       - run: tcb login --apiKeyId ${{ secrets.TCB_SECRET_ID }} --apiKey ${{ secrets.TCB_SECRET_KEY }}
-      - run: tcb hosting deploy dist /leowu -e tasty-mite-d6g9tuxq44bd9d4c2
+      - name: Deploy changed hosting files
+        run: |
+          CHANGED=$(git diff --name-only HEAD~1 HEAD || true)
+          echo "$CHANGED"
+          FULL=0
+          echo "$CHANGED" | grep -Eq '^assets-b64/' && FULL=1 || true
+          if [ "$FULL" = "1" ] || [ -z "$CHANGED" ]; then
+            tcb hosting deploy dist /leowu -e tasty-mite-d6g9tuxq44bd9d4c2
+          else
+            tcb hosting deploy dist/index.html /leowu/index.html -e tasty-mite-d6g9tuxq44bd9d4c2
+            tcb hosting deploy dist/assets/index-hmw702nq.js /leowu/assets/index-hmw702nq.js -e tasty-mite-d6g9tuxq44bd9d4c2
+            tcb hosting deploy dist/data /leowu/data -e tasty-mite-d6g9tuxq44bd9d4c2
+          fi
