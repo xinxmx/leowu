@@ -1,4 +1,7 @@
 name: Deploy to CloudBase
+concurrency:
+  group: deploy
+  cancel-in-progress: true
 on:
   push:
     branches: [main]
