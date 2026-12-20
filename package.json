@@ -3,6 +3,10 @@
   "private": true,
   "scripts": {
     "build": "node decode.js",
-    "sync": "node scripts/sync-dynamics.mjs"
+    "sync": "node scripts/sync-dynamics.mjs",
+    "shrink-media": "node scripts/shrink-media.mjs"
+  },
+  "dependencies": {
+    "sharp": "^0.33.5"
   }
 }

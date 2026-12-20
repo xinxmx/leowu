@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { shrinkImage } from "./shrink-media.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ARCHIVE_PATH = path.join(ROOT, "data", "archive.json");
@@ -362,7 +363,8 @@ async function localizeImages(posts) {
     const dest = path.join(MEDIA_DIR, name);
     try {
       if (!fs.existsSync(dest)) {
-        fs.writeFileSync(dest, await downloadImage(url));
+        const ext = path.extname(name).slice(1);
+        fs.writeFileSync(dest, await shrinkImage(await downloadImage(url), ext));
         saved += 1;
       }
       post.imageUrl = `./data/media/${name}`;
