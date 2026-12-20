@@ -63,8 +63,19 @@
       div[role="dialog"][aria-label^="照片大图"] button[aria-label="关闭大图"] {
         right: 0.5rem; top: 0.5rem; width: 2.25rem; height: 2.25rem;
       }
-      /* 动态卡片按内容高度排列，同一行顶部对齐，不把内容少的卡片拉高。 */
-      section[aria-label="动态"] > .grid { align-items: start; }
+      /* 动态卡片按内容高度聚拢：宽屏两列各自往上排，短卡片下面不留整行空白。 */
+      @media (min-width: 1024px) {
+        section[aria-label="动态"] > .grid {
+          display: block;
+          columns: 2;
+          column-gap: 1.5rem;
+        }
+        section[aria-label="动态"] > .grid > * {
+          break-inside: avoid;
+          margin-bottom: 1.5rem;
+          width: 100%;
+        }
+      }
       #home-today {
         margin-top: 0.4rem;
         scrollbar-width: none;

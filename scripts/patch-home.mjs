@@ -25,10 +25,19 @@ const HEADER_END_TO =
 const PHOTO_RELAYOUT_FROM =
   "let n7=Ye(!0);H(()=>{if(n7.current){n7.current=!1;return}ae(60)},[e]);";
 const PHOTO_RELAYOUT_TO =
-  "H(()=>{if(Q.w>0)j(Q.w,Q.h)},[e]);";
+  "H(()=>{if(Q.w<=0||!R.current)return;let V=b.current?.getBoundingClientRect();if(!V)return;let h=R.current;Z(h.z,{x:(V.width/2-h.x)/h.z,y:(V.height/2-h.y)/h.z},V.width,V.height)},[e]);";
 const PHOTO_CLICK_FROM = "onClick:()=>c(V)";
 const PHOTO_CLICK_TO =
   "onClick:()=>{let I=e.findIndex((G)=>G.src===T.src&&G.postUrl===T.postUrl);c(I<0?V:I)}";
+
+const WORK_YEARS_FROM =
+  'a=j1(()=>[...new Set(e.map((B)=>B.year).filter((B)=>B!=null))].sort((B,C)=>C-B),[e])';
+const WORK_YEARS_TO =
+  'a=j1(()=>[...new Set(e.filter((B)=>c==="all"||c==="upcoming"||c==="other"||B.kind===c).map((B)=>B.year).filter((B)=>B!=null&&B!==""))].sort((B,C)=>C-B),[e,c])';
+const WORK_TYPE_FROM =
+  'onChange:(B)=>{if(b(B),B==="upcoming"||B==="other")J("all")}';
+const WORK_TYPE_TO =
+  'onChange:(B)=>{b(B);J("all")}';
 
 let js = fs.readFileSync(JS_PATH, "utf8");
 let changed = false;
@@ -48,5 +57,12 @@ if (!js.includes(PHOTO_CLICK_TO)) {
   changed = true;
 }
 
+if (!js.includes(WORK_YEARS_TO)) {
+  if (js.split(WORK_YEARS_FROM).length !== 2) throw new Error("works year list snippet is not unique");
+  if (js.split(WORK_TYPE_FROM).length !== 2) throw new Error("works type change snippet is not unique");
+  js = js.replace(WORK_YEARS_FROM, WORK_YEARS_TO).replace(WORK_TYPE_FROM, WORK_TYPE_TO);
+  changed = true;
+}
+
 if (changed) fs.writeFileSync(JS_PATH, js);
-console.log(changed ? "patched homepage and photo wall" : "homepage and photo wall already patched");
+console.log(changed ? "patched homepage, photo wall and works years" : "homepage, photo wall and works years already patched");
