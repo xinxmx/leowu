@@ -63,6 +63,8 @@
       div[role="dialog"][aria-label^="照片大图"] button[aria-label="关闭大图"] {
         right: 0.5rem; top: 0.5rem; width: 2.25rem; height: 2.25rem;
       }
+      /* 动态卡片按内容高度排列，同一行顶部对齐，不把内容少的卡片拉高。 */
+      section[aria-label="动态"] > .grid { align-items: start; }
       #home-today {
         margin-top: 0.4rem;
         scrollbar-width: none;

@@ -22,16 +22,31 @@ const HEADER_END_FROM = 'children:i2.find((f)=>f.id===q)?.en})]})]})';
 const HEADER_END_TO =
   'children:i2.find((f)=>f.id===q)?.en})]})]}),q==="home"&&J&&(()=>{let E=Pb(new Date),s=(J.socialPosts??[]).filter((l)=>l.publishedAt&&Pb(new Date(l.publishedAt))===E&&(l.accountKind==="self"||l.accountKind==="studio"||l.accountKind==="brand"));return U("div",{id:"home-today","aria-label":"今日最新",className:"flex w-full min-w-0 items-center gap-2 overflow-x-auto",onWheel:(ev)=>{if(Math.abs(ev.deltaY)>Math.abs(ev.deltaX))ev.currentTarget.scrollLeft+=ev.deltaY},children:[i("span",{className:"shrink-0 rounded-full bg-[var(--accent)] px-2.5 py-0.5 font-mono-label text-[10px] font-bold leading-5 text-[#04150b]",children:"今日"}),s.length===0?i("span",{className:"shrink-0 whitespace-nowrap text-xs text-[var(--dim)]",children:"今天暂无新动态"}):s.map((l)=>i("a",{href:l.url,target:"_blank",rel:"noreferrer",title:`${l.accountName}${l.text?`：${l.text}`:""}`,className:"pill-hover shrink-0 whitespace-nowrap rounded-full border border-white/20 bg-white/5 px-3 py-1 text-xs text-[var(--text)] hover:border-[var(--accent)] hover:text-white",children:(l.text||l.accountName||"新动态").replace(/\\s+/g," ").trim().slice(0,18)},`today-${l.id}`)),i("button",{type:"button",onClick:()=>Y("latest"),className:"pill-hover shrink-0 whitespace-nowrap rounded-full border border-white/20 px-3 py-1 text-xs font-bold text-[var(--dim)] hover:border-[var(--accent)] hover:text-white",children:"全部"})]})})()]})';
 
-const js = fs.readFileSync(JS_PATH, "utf8");
-if (js.includes('id:"home-today"') && js.includes('aria-label":"首页照片墙"')) {
-  console.log("homepage today bubbles already patched");
-  process.exit(0);
+const PHOTO_RELAYOUT_FROM =
+  "let n7=Ye(!0);H(()=>{if(n7.current){n7.current=!1;return}ae(60)},[e]);";
+const PHOTO_RELAYOUT_TO =
+  "H(()=>{if(Q.w>0)j(Q.w,Q.h)},[e]);";
+const PHOTO_CLICK_FROM = "onClick:()=>c(V)";
+const PHOTO_CLICK_TO =
+  "onClick:()=>{let I=e.findIndex((G)=>G.src===T.src&&G.postUrl===T.postUrl);c(I<0?V:I)}";
+
+let js = fs.readFileSync(JS_PATH, "utf8");
+let changed = false;
+
+if (!js.includes('id:"home-today"')) {
+  if (!js.includes(HOME_FROM)) throw new Error("homepage photo-wall snippet not found");
+  if (!js.includes(HEADER_FROM)) throw new Error("homepage countdown row not found");
+  if (js.split(HEADER_END_FROM).length !== 2) throw new Error("homepage countdown row end is not unique");
+  js = js.replace(HOME_FROM, HOME_TO).replace(HEADER_FROM, HEADER_TO).replace(HEADER_END_FROM, HEADER_END_TO);
+  changed = true;
 }
-if (!js.includes(HOME_FROM)) throw new Error("homepage photo-wall snippet not found");
-if (!js.includes(HEADER_FROM)) throw new Error("homepage countdown row not found");
-if (js.split(HEADER_END_FROM).length !== 2) throw new Error("homepage countdown row end is not unique");
-fs.writeFileSync(
-  JS_PATH,
-  js.replace(HOME_FROM, HOME_TO).replace(HEADER_FROM, HEADER_TO).replace(HEADER_END_FROM, HEADER_END_TO)
-);
-console.log("patched homepage today bubbles");
+
+if (!js.includes(PHOTO_CLICK_TO)) {
+  if (js.split(PHOTO_RELAYOUT_FROM).length !== 2) throw new Error("photo wall relayout snippet is not unique");
+  if (js.split(PHOTO_CLICK_FROM).length !== 2) throw new Error("photo click snippet is not unique");
+  js = js.replace(PHOTO_RELAYOUT_FROM, PHOTO_RELAYOUT_TO).replace(PHOTO_CLICK_FROM, PHOTO_CLICK_TO);
+  changed = true;
+}
+
+if (changed) fs.writeFileSync(JS_PATH, js);
+console.log(changed ? "patched homepage and photo wall" : "homepage and photo wall already patched");
