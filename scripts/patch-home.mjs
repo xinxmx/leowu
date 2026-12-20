@@ -25,7 +25,10 @@ const HEADER_END_TO =
 const PHOTO_RELAYOUT_FROM =
   "let n7=Ye(!0);H(()=>{if(n7.current){n7.current=!1;return}ae(60)},[e]);";
 const PHOTO_RELAYOUT_TO =
-  "H(()=>{if(Q.w<=0||!R.current)return;let V=b.current?.getBoundingClientRect();if(!V)return;let h=R.current;Z(h.z,{x:(V.width/2-h.x)/h.z,y:(V.height/2-h.y)/h.z},V.width,V.height)},[e]);";
+  "H(()=>{if(Q.w<=0||!R.current)return;let V=b.current?.getBoundingClientRect();if(!V)return;Z(R.current.z,{x:t.current.x+K.current.planeW/2,y:t.current.y+K.current.planeH/2},V.width,V.height)},[e]);";
+const PHOTO_RECENTER_FROM =
+  "if(Math.hypot(m.x-S,m.y-y)>180||O>1.12||O<0.89)Z(V.z,m,h.width,h.height)";
+const PHOTO_RECENTER_TO = "if(O>1.12||O<0.89)Z(V.z,{x:S,y},h.width,h.height)";
 const PHOTO_CLICK_FROM = "onClick:()=>c(V)";
 const PHOTO_CLICK_TO =
   "onClick:()=>{let I=e.findIndex((G)=>G.src===T.src&&G.postUrl===T.postUrl);c(I<0?V:I)}";
@@ -54,6 +57,12 @@ if (!js.includes(PHOTO_CLICK_TO)) {
   if (js.split(PHOTO_RELAYOUT_FROM).length !== 2) throw new Error("photo wall relayout snippet is not unique");
   if (js.split(PHOTO_CLICK_FROM).length !== 2) throw new Error("photo click snippet is not unique");
   js = js.replace(PHOTO_RELAYOUT_FROM, PHOTO_RELAYOUT_TO).replace(PHOTO_CLICK_FROM, PHOTO_CLICK_TO);
+  changed = true;
+}
+
+if (!js.includes(PHOTO_RECENTER_TO)) {
+  if (js.split(PHOTO_RECENTER_FROM).length !== 2) throw new Error("photo wall recenter snippet is not unique");
+  js = js.replace(PHOTO_RECENTER_FROM, PHOTO_RECENTER_TO);
   changed = true;
 }
 
