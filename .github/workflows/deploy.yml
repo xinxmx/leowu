@@ -22,15 +22,12 @@ jobs:
       - run: npm i -g @cloudbase/cli
       - run: tcb login --apiKeyId ${{ secrets.TCB_SECRET_ID }} --apiKey ${{ secrets.TCB_SECRET_KEY }}
       - name: Deploy changed hosting files
+        timeout-minutes: 30
         run: |
           CHANGED=$(git diff --name-only HEAD~1 HEAD || true)
           echo "$CHANGED"
-          FULL=0
-          echo "$CHANGED" | grep -Eq '^assets-b64/' && FULL=1 || true
-          if [ "$FULL" = "1" ] || [ -z "$CHANGED" ]; then
-            tcb hosting deploy dist /leowu -e tasty-mite-d6g9tuxq44bd9d4c2
+          if echo "$CHANGED" | grep -Eq '^assets-b64/' || [ -z "$CHANGED" ]; then
+            bash scripts/deploy-hosting.sh full
           else
-            tcb hosting deploy dist/index.html /leowu/index.html -e tasty-mite-d6g9tuxq44bd9d4c2
-            tcb hosting deploy dist/assets/index-hmw702nq.js /leowu/assets/index-hmw702nq.js -e tasty-mite-d6g9tuxq44bd9d4c2
-            tcb hosting deploy dist/data /leowu/data -e tasty-mite-d6g9tuxq44bd9d4c2
+            bash scripts/deploy-hosting.sh
           fi

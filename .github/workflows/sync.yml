@@ -37,10 +37,9 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
       - name: Deploy snapshot files
         if: steps.commit.outputs.changed == 'true'
+        timeout-minutes: 30
         run: |
           npm run build
           npm i -g @cloudbase/cli
           tcb login --apiKeyId ${{ secrets.TCB_SECRET_ID }} --apiKey ${{ secrets.TCB_SECRET_KEY }}
-          tcb hosting deploy dist/index.html /leowu/index.html -e tasty-mite-d6g9tuxq44bd9d4c2
-          tcb hosting deploy dist/assets/index-hmw702nq.js /leowu/assets/index-hmw702nq.js -e tasty-mite-d6g9tuxq44bd9d4c2
-          tcb hosting deploy dist/data /leowu/data -e tasty-mite-d6g9tuxq44bd9d4c2
+          bash scripts/deploy-hosting.sh
